@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { load, save } from './data';
 
-type ShareStatus = 'Interested' | 'Committed' | 'Paid' | 'Issued';
-const STATUSES: ShareStatus[] = ['Interested', 'Committed', 'Paid', 'Issued'];
+type ShareStatus = 'Proposed' | 'Interested' | 'Committed' | 'Paid' | 'Issued';
+const STATUSES: ShareStatus[] = ['Proposed', 'Interested', 'Committed', 'Paid', 'Issued'];
 
 export interface Investor {
   id: string;
   name: string;
   amountUSD: number; // what this investor pays
+  email?: string;
   status: ShareStatus;
   notes: string;
 }
@@ -17,6 +18,20 @@ export interface ShareSetup {
   founderName: string;
   founderPct: number; // kept by the founder
   raiseUSD: number; // what the investors' share sells for in total
+}
+
+// People Isimeli is thinking of bringing on board. Each is added once; deleting one keeps it gone.
+const PROPOSED: Investor[] = [
+  { id: 'proposed-frank-hamagushi', name: 'Frank Hamagushi', email: 'frank.hamagushi@gmail.com', amountUSD: 0, status: 'Proposed', notes: 'Messenger. Talked about the energy crisis and how we can help with our product; plan to meet soon.' },
+  { id: 'proposed-div-damodar', name: 'Div Damodar', email: 'damodardiv@gmail.com', amountUSD: 0, status: 'Proposed', notes: 'Viber. Called 21 Dec; sent him the Virtual City 3D video.' },
+];
+
+function loadInvestors(): Investor[] {
+  const list = load('bp_investors', [] as Investor[]).map((i) => ({ ...i, amountUSD: Number(i.amountUSD) || 0 }));
+  const seeded = load('bp_proposed_seeded', [] as string[]);
+  const fresh = PROPOSED.filter((p) => !seeded.includes(p.id) && !list.some((i) => i.id === p.id));
+  save('bp_proposed_seeded', [...seeded, ...PROPOSED.map((p) => p.id).filter((id) => !seeded.includes(id))]);
+  return [...list, ...fresh];
 }
 
 const DEFAULT_SETUP: ShareSetup = { totalShares: 1_000_000, founderName: 'Founder', founderPct: 70, raiseUSD: 500_000 };
@@ -31,9 +46,7 @@ const pct = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString('en-US'
 
 export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) => string; currency: string; toast: (m: string) => void }) {
   const [setup, setSetup] = useState<ShareSetup>(() => ({ ...DEFAULT_SETUP, ...load('bp_share_setup', DEFAULT_SETUP) }));
-  const [investors, setInvestors] = useState<Investor[]>(() =>
-    load('bp_investors', [] as Investor[]).map((i) => ({ ...i, amountUSD: Number(i.amountUSD) || 0 })),
-  );
+  const [investors, setInvestors] = useState<Investor[]>(loadInvestors);
   useEffect(() => save('bp_share_setup', setup), [setup]);
   useEffect(() => save('bp_investors', investors), [investors]);
 
@@ -54,7 +67,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
 
   const update = (id: string, patch: Partial<Investor>) => setInvestors((xs) => xs.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const addInvestor = () => {
-    setInvestors((xs) => [...xs, { id: `${Date.now()}`, name: 'New investor', amountUSD: 0, status: 'Interested', notes: '' }]);
+    setInvestors((xs) => [...xs, { id: `${Date.now()}`, name: 'New investor', amountUSD: 0, email: '', status: 'Proposed', notes: '' }]);
     toast('Investor added');
   };
   const removeInvestor = (id: string) => {
@@ -145,7 +158,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Investors</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter what each investor pays. Their percentage is worked out from {fmt(raiseTarget)} for {pct(100 - setup.founderPct)}.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter what each investor pays. Their percentage is worked out from {fmt(raiseTarget)} for {pct(100 - setup.founderPct)}. Status runs Proposed, Interested, Committed, Paid, Issued.</p>
           </div>
           <button onClick={addInvestor} className="no-print inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-sm">
             <i className="ph ph-plus-circle text-base" /> Add investor
@@ -156,6 +169,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="py-3 px-4">Name</th>
+                <th className="py-3 px-4">Email</th>
                 <th className="py-3 px-4 w-40">Pays (USD)</th>
                 <th className="py-3 px-4 text-right">Gets</th>
                 <th className="py-3 px-4 text-right">Shares</th>
@@ -167,13 +181,14 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
               {investors.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-8 px-4 text-center text-slate-400 text-sm">No investors yet. Add one to see how the split changes.</td>
+                  <td colSpan={8} className="py-8 px-4 text-center text-slate-400 text-sm">No investors yet. Add one to see how the split changes.</td>
                 </tr>
               )}
               {investors.map((i) => (
                 <tr key={i.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                  <td className="py-2.5 px-4"><input aria-label="Investor name" className={`${cell} font-medium`} value={i.name} onChange={(e) => update(i.id, { name: e.target.value })} /></td>
-                  <td className="py-2.5 px-4"><div className="flex items-center"><span className="text-slate-400 text-xs mr-1">$</span><Num label="Amount paid in USD" className={cell} value={i.amountUSD} step={10000} onCommit={(v) => update(i.id, { amountUSD: v })} /></div></td>
+                  <td className="py-2.5 px-4"><input aria-label="Investor name" className={`${cell} font-medium min-w-[9rem]`} value={i.name} onChange={(e) => update(i.id, { name: e.target.value })} /></td>
+                  <td className="py-2.5 px-4"><input aria-label="Email" type="email" className={`${cell} text-xs min-w-[12rem]`} value={i.email ?? ''} placeholder="name@example.com" onChange={(e) => update(i.id, { email: e.target.value })} /></td>
+                  <td className="py-2.5 px-4"><div className="flex items-center"><span className="text-slate-400 text-xs mr-1">$</span><Num label="Amount paid in USD" className={`${cell} min-w-[7.5rem]`} value={i.amountUSD} step={10000} onCommit={(v) => update(i.id, { amountUSD: v })} /></div></td>
                   <td className="py-2.5 px-4 text-right font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">{pct(share(sharesFor(i.amountUSD)))}</td>
                   <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">{int(sharesFor(i.amountUSD))}</td>
                   <td className="py-2.5 px-4">
@@ -182,7 +197,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
                       {STATUSES.map((s) => <option key={s}>{s}</option>)}
                     </select>
                   </td>
-                  <td className="py-2.5 px-4"><input aria-label="Notes" className={`${cell} text-xs`} value={i.notes} placeholder="e.g. paid by transfer" onChange={(e) => update(i.id, { notes: e.target.value })} /></td>
+                  <td className="py-2.5 px-4"><input aria-label="Notes" className={`${cell} text-xs min-w-[16rem]`} value={i.notes} placeholder="e.g. paid by transfer" onChange={(e) => update(i.id, { notes: e.target.value })} /></td>
                   <td className="py-2.5 px-4 text-right no-print">
                     <button onClick={() => removeInvestor(i.id)} aria-label={`Remove ${i.name}`} title="Remove"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20">
@@ -195,7 +210,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
             {investors.length > 0 && (
               <tfoot className="bg-slate-50 dark:bg-slate-800/60 border-t-2 border-slate-200 dark:border-slate-700 text-sm font-semibold">
                 <tr>
-                  <td className="py-3 px-4 text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">Total</td>
+                  <td colSpan={2} className="py-3 px-4 text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">Total</td>
                   <td className="py-3 px-4 tabular-nums">{fmt(pledged)}</td>
                   <td className="py-3 px-4 text-right text-indigo-600 dark:text-indigo-400">{pct(share(allocated))}</td>
                   <td className="py-3 px-4 text-right tabular-nums">{int(allocated)}</td>
