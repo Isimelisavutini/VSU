@@ -55,7 +55,7 @@ export default function Chart({ data, type, dark, total, fmt }: Props) {
       g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.2em').attr('fill', dark ? '#94a3b8' : '#64748b').attr('font-size', '11px').text('Monthly');
       g.append('text').attr('text-anchor', 'middle').attr('dy', '1.1em').attr('fill', textColor).attr('font-size', '15px').attr('font-weight', '700').text(total);
     } else {
-      const m = { top: 10, right: 16, bottom: 24, left: 85 };
+      const m = { top: 10, right: 16, bottom: 24, left: 150 };
       const w = Math.max(width - m.left - m.right, 100);
       const h = Math.max(height - m.top - m.bottom, 100);
       const g = svg.append('g').attr('transform', `translate(${m.left}, ${m.top})`);

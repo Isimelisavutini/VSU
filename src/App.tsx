@@ -270,8 +270,8 @@ export default function App() {
         {/* TAB 1: Expenses */}
         {tab === 'expenses' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className={`lg:col-span-2 ${card} overflow-hidden flex flex-col`}>
+            <div className="space-y-6">
+              <div className={`${card} overflow-hidden flex flex-col`}>
                 <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-semibold text-slate-900 dark:text-white">Monthly Stack &amp; Expenses</h2>
@@ -408,8 +408,11 @@ export default function App() {
                     ))}
                   </div>
                 </div>
-                <Chart data={chartData} type={chartType} dark={dark} total={fmt(monthlyUSD)} fmt={fmt} />
-                <div className="mt-4 space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs">
+                <div className="flex flex-col md:flex-row md:items-center gap-6">
+                <div className={chartType === 'donut' ? 'md:w-80 shrink-0' : 'md:flex-1 min-w-0'}>
+                  <Chart data={chartData} type={chartType} dark={dark} total={fmt(monthlyUSD)} fmt={fmt} />
+                </div>
+                <div className="flex-1 min-w-0 space-y-2 border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 pt-4 md:pt-0 md:pl-6 text-sm">
                   {chartData.map((d) => (
                     <div key={d.category} className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
@@ -421,6 +424,7 @@ export default function App() {
                       </span>
                     </div>
                   ))}
+                </div>
                 </div>
               </div>
             </div>
