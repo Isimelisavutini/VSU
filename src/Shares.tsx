@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { load, save } from './data';
 
-export type ShareStatus = 'Interested' | 'Committed' | 'Paid' | 'Issued';
+type ShareStatus = 'Interested' | 'Committed' | 'Paid' | 'Issued';
 const STATUSES: ShareStatus[] = ['Interested', 'Committed', 'Paid', 'Issued'];
 
 export interface Investor {

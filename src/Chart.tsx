@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import * as d3 from 'd3';
+import { max } from 'd3-array';
+import { axisLeft } from 'd3-axis';
+import { scaleBand, scaleLinear } from 'd3-scale';
+import { select } from 'd3-selection';
+import { arc, pie, type PieArcDatum } from 'd3-shape';
 import { CAT_COLORS } from './data';
 
 type Datum = { category: string; value: number };
@@ -30,7 +34,7 @@ export default function Chart({ data, type, dark, total, fmt }: Props) {
     const svgEl = svgRef.current;
     if (!svgEl) return;
     const { w: width, h: height } = size;
-    const svg = d3.select(svgEl).attr('width', width).attr('height', height);
+    const svg = select(svgEl).attr('width', width).attr('height', height);
     svg.selectAll('*').remove();
     if (data.length === 0) return;
 
@@ -40,13 +44,13 @@ export default function Chart({ data, type, dark, total, fmt }: Props) {
     if (type === 'donut') {
       const radius = Math.min(width, height) / 2 - 12;
       const g = svg.append('g').attr('transform', `translate(${width / 2}, ${height / 2})`);
-      const pie = d3.pie<Datum>().value((d) => d.value).sort(null);
-      const arc = d3.arc<d3.PieArcDatum<Datum>>().innerRadius(radius * 0.58).outerRadius(radius);
+      const pieGen = pie<Datum>().value((d) => d.value).sort(null);
+      const arcGen = arc<PieArcDatum<Datum>>().innerRadius(radius * 0.58).outerRadius(radius);
       g.selectAll('path')
-        .data(pie(data))
+        .data(pieGen(data))
         .enter()
         .append('path')
-        .attr('d', arc)
+        .attr('d', arcGen)
         .attr('fill', (d) => color(d.data.category))
         .attr('stroke', dark ? '#0f172a' : '#ffffff')
         .attr('stroke-width', 2)
@@ -59,8 +63,8 @@ export default function Chart({ data, type, dark, total, fmt }: Props) {
       const w = Math.max(width - m.left - m.right, 100);
       const h = Math.max(height - m.top - m.bottom, 100);
       const g = svg.append('g').attr('transform', `translate(${m.left}, ${m.top})`);
-      const x = d3.scaleLinear().domain([0, (d3.max(data, (d) => d.value) ?? 0) * 1.15]).range([0, w]);
-      const y = d3.scaleBand().domain(data.map((d) => d.category)).range([0, h]).padding(0.28);
+      const x = scaleLinear().domain([0, (max(data, (d) => d.value) ?? 0) * 1.15]).range([0, w]);
+      const y = scaleBand().domain(data.map((d) => d.category)).range([0, h]).padding(0.28);
       g.selectAll('rect')
         .data(data)
         .enter()
@@ -73,7 +77,7 @@ export default function Chart({ data, type, dark, total, fmt }: Props) {
         .attr('fill', (d) => color(d.category))
         .append('title')
         .text((d) => `${d.category}: ${fmt(d.value)}/mo`);
-      g.append('g').call(d3.axisLeft(y).tickSize(0)).selectAll('text').attr('fill', textColor).attr('font-size', '11px');
+      g.append('g').call(axisLeft(y).tickSize(0)).selectAll('text').attr('fill', textColor).attr('font-size', '11px');
       g.selectAll('.domain').remove();
     }
   }, [data, type, dark, total, fmt, size]);
