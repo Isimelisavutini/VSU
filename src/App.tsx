@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Chart from './Chart';
+import Shares from './Shares';
 import {
   CATEGORIES,
   CAT_COLORS,
@@ -22,7 +23,7 @@ import {
   type Rates,
 } from './data';
 
-type Tab = 'expenses' | 'plan' | 'breakeven';
+type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares';
 const CURRENCIES: Currency[] = ['USD', 'FJD', 'AUD'];
 const card = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm';
 const field =
@@ -40,6 +41,11 @@ export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [currency, setCurrency] = useState<Currency>('USD');
   const [tab, setTab] = useState<Tab>('expenses');
+  const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('bp_sidebar') === 'collapsed');
+  useEffect(() => save('bp_sidebar', collapsed ? 'collapsed' : 'open'), [collapsed]);
+  // One button: on phones it opens the drawer, on wide screens it minimises or opens the sidebar.
+  const toggleNav = () => (window.matchMedia('(min-width: 1024px)').matches ? setCollapsed((c) => !c) : setNavOpen(true));
   const [chartType, setChartType] = useState<'donut' | 'bar'>('donut');
   const [ratesOpen, setRatesOpen] = useState(false);
   const [be, setBe] = useState({ price: 500, variable: 25, goal: 3000 });
@@ -111,12 +117,10 @@ export default function App() {
     showToast('Business plan copied as Markdown!');
   };
 
-  const tabBtn = (t: Tab) =>
-    `py-3 px-1 border-b-2 font-medium text-sm whitespace-nowrap transition-colors flex items-center gap-2 ${
-      tab === t
-        ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-        : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-    }`;
+  const goTo = (t: Tab) => {
+    setTab(t);
+    setNavOpen(false);
+  };
   const segBtn = (on: boolean) =>
     on
       ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
@@ -138,8 +142,16 @@ export default function App() {
 
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={toggleNav}
+              className="p-2 -ml-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              aria-label={collapsed ? 'Open sidebar' : 'Minimise sidebar'}
+              title={collapsed ? 'Open sidebar' : 'Minimise sidebar'}
+            >
+              <i className="ph ph-sidebar-simple text-xl" />
+            </button>
             <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shrink-0 shadow-sm">
               <i className="ph ph-briefcase text-xl" />
             </div>
@@ -206,7 +218,22 @@ export default function App() {
         </p>
       </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="flex flex-1 min-h-0">
+        <Sidebar
+          tab={tab}
+          onSelect={goTo}
+          open={navOpen}
+          onClose={() => setNavOpen(false)}
+          collapsed={collapsed}
+          onToggle={() => setCollapsed((c) => !c)}
+          monthly={fmt(monthlyUSD)}
+          annual={fmt(annualUSD)}
+          currency={currency}
+          items={expenses.length}
+        />
+      <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <h2 className="no-print text-xl font-semibold text-slate-900 dark:text-white">{NAV.find((n) => n.id === tab)?.label}</h2>
+        {tab !== 'shares' && (<>
         {/* KPIs */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-break-inside-avoid">
           <Kpi label="Monthly Baseline" icon="ph-calendar-blank" tone="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
@@ -238,21 +265,7 @@ export default function App() {
             </div>
           ))}
         </div>
-
-        {/* Tabs */}
-        <div className="border-b border-slate-200 dark:border-slate-800 no-print">
-          <nav className="flex gap-6 overflow-x-auto pb-px" aria-label="Workspace tabs">
-            <button onClick={() => setTab('expenses')} className={tabBtn('expenses')}>
-              <i className="ph ph-receipt text-lg" /> Expenses &amp; Breakdown
-            </button>
-            <button onClick={() => setTab('plan')} className={tabBtn('plan')}>
-              <i className="ph ph-file-text text-lg" /> Business Plan Workspace
-            </button>
-            <button onClick={() => setTab('breakeven')} className={tabBtn('breakeven')}>
-              <i className="ph ph-calculator text-lg" /> Break-Even Calculator
-            </button>
-          </nav>
-        </div>
+        </>)}
 
         {/* TAB 1: Expenses */}
         {tab === 'expenses' && (
@@ -296,7 +309,7 @@ export default function App() {
                                 value={e.name}
                                 aria-label="Item name"
                                 onChange={(ev) => update(e.id, { name: ev.target.value })}
-                                className="w-full bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-indigo-500 rounded-lg px-2 py-1 font-medium text-slate-900 dark:text-white outline-none"
+                                className="min-w-[11rem] w-full bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-indigo-500 rounded-lg px-2 py-1 font-medium text-slate-900 dark:text-white outline-none"
                               />
                             </td>
                             <td className="py-2.5 px-4">
@@ -485,7 +498,10 @@ export default function App() {
             </div>
           </div>
         )}
+        {/* Shares */}
+        {tab === 'shares' && <Shares fmt={fmt} currency={currency} toast={showToast} />}
       </main>
+      </div>
 
       {/* Exchange rates modal */}
       {ratesOpen && (
@@ -499,6 +515,119 @@ export default function App() {
           }}
         />
       )}
+    </>
+  );
+}
+
+/* ---------- sidebar ---------- */
+
+const NAV: { id: Tab; label: string; icon: string; hint: string }[] = [
+  { id: 'expenses', label: 'Expenses & Breakdown', icon: 'ph-receipt', hint: 'Stack, totals and chart' },
+  { id: 'plan', label: 'Business Plan Workspace', icon: 'ph-file-text', hint: 'Summary, market, 90 days' },
+  { id: 'breakeven', label: 'Break-Even Calculator', icon: 'ph-calculator', hint: 'Clients needed each month' },
+  { id: 'shares', label: 'Shares', icon: 'ph-chart-pie-slice', hint: 'What you keep, what investors get' },
+];
+
+function Sidebar({
+  tab,
+  onSelect,
+  open,
+  onClose,
+  collapsed,
+  onToggle,
+  monthly,
+  annual,
+  currency,
+  items,
+}: {
+  tab: Tab;
+  onSelect: (t: Tab) => void;
+  open: boolean;
+  onClose: () => void;
+  collapsed: boolean;
+  onToggle: () => void;
+  monthly: string;
+  annual: string;
+  currency: Currency;
+  items: number;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  // "mini" only applies on wide screens; the phone drawer always shows labels.
+  const mini = collapsed;
+  const hideWhenMini = mini ? 'lg:hidden' : '';
+
+  return (
+    <>
+      {/* Backdrop on phones */}
+      <div
+        className={`lg:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm transition-opacity no-print ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside
+        className={`no-print fixed lg:sticky top-0 lg:top-16 z-50 lg:z-20 h-screen lg:h-[calc(100vh-4rem)] w-64 ${mini ? 'lg:w-[4.5rem]' : 'lg:w-64'} shrink-0 flex flex-col
+          bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-[transform,width] duration-200
+          ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+        aria-label="Sections"
+      >
+        <div className="lg:hidden h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+          <span className="font-semibold text-slate-900 dark:text-white">Menu</span>
+          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close menu">
+            <i className="ph ph-x text-xl" />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          <p className={`px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 ${hideWhenMini}`}>Workspace</p>
+          {NAV.map((n) => {
+            const on = tab === n.id;
+            return (
+              <button
+                key={n.id}
+                onClick={() => onSelect(n.id)}
+                aria-current={on ? 'page' : undefined}
+                title={mini ? n.label : undefined}
+                aria-label={n.label}
+                className={`w-full flex items-start gap-3 px-3 py-2.5 ${mini ? 'lg:justify-center' : ''} rounded-xl text-left transition-colors ${
+                  on
+                    ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <i className={`ph ${n.icon} text-lg mt-0.5 ${on ? '' : 'text-slate-400 dark:text-slate-500'}`} />
+                <span className={`min-w-0 ${hideWhenMini}`}>
+                  <span className="block text-sm font-medium">{n.label}</span>
+                  <span className={`block text-xs ${on ? 'text-indigo-600/80 dark:text-indigo-400/80' : 'text-slate-400 dark:text-slate-500'}`}>{n.hint}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div className={`rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-xs ${hideWhenMini}`}>
+            <p className="font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 text-[11px]">Running costs ({currency})</p>
+            <div className="mt-2 flex justify-between"><span className="text-slate-500 dark:text-slate-400">Monthly</span><span className="font-semibold text-slate-900 dark:text-white tabular-nums">{monthly}</span></div>
+            <div className="mt-1 flex justify-between"><span className="text-slate-500 dark:text-slate-400">Yearly</span><span className="font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">{annual}</span></div>
+            <p className="mt-2 text-slate-400 dark:text-slate-500">{items} item{items === 1 ? '' : 's'} in the stack</p>
+          </div>
+          <button
+            onClick={onToggle}
+            className={`hidden lg:flex w-full items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 ${mini ? 'justify-center' : ''}`}
+            title={mini ? 'Open sidebar' : 'Minimise sidebar'}
+            aria-label={mini ? 'Open sidebar' : 'Minimise sidebar'}
+          >
+            <i className={`ph ${mini ? 'ph-caret-double-right' : 'ph-caret-double-left'} text-lg`} />
+            {!mini && <span>Minimise</span>}
+          </button>
+        </div>
+      </aside>
     </>
   );
 }
