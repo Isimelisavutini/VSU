@@ -7,7 +7,7 @@ import { seedState } from './seed';
 
 const CURRENCIES = ['USD', 'FJD'] as const;
 const BILLING = ['monthly', 'annual', 'one-off'] as const;
-const CATEGORIES = ['AI tools', 'Hosting & data', 'Legal & company', 'Business development', 'Marketing', 'Hardware', 'Staff & contractors', 'Other'] as const;
+const CATEGORIES = ['AI tools', 'Design tools', 'Hosting & data', 'Legal & company', 'Business development', 'Marketing', 'Hardware', 'Staff & contractors', 'Other'] as const;
 
 type P = { store: Store };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -100,16 +100,20 @@ export function Expenses({ store }: P) {
   const st = store.state;
   const s = st.settings;
   const total = st.expenses.reduce((t, e) => t + annualCost(e, s), 0);
+  const recurring = (e: Expense) => (e.billing === 'one-off' ? 0 : annualCost(e, s));
+  const monthly = st.expenses.reduce((t, e) => t + recurring(e), 0) / 12;
+  const paying = st.expenses.filter((e) => e.status === 'active').reduce((t, e) => t + recurring(e), 0);
   return (
-    <Section title="Expenses & budget" actions={<b>{fmt(total, s.baseCurrency)} / year</b>}>
+    <Section title="Expenses & budget" actions={<b>{fmt(monthly, s.baseCurrency)} / month · {fmt(total, s.baseCurrency)} / year</b>}>
+      <p className="small"><b>Paying now:</b> {fmt(paying / 12, s.baseCurrency)} a month · {fmt(paying, s.baseCurrency)} a year</p>
       <p className="muted small">Each cost belongs to a budget area. Planned costs count in the forecast from their start month; mark a cost cancelled to leave it out.</p>
       <EditableTable<Expense>
         rows={st.expenses}
         onChange={(v) => patch(store, 'expenses', v)}
         addLabel="Add expense"
         onAdd={() => ({ id: uid(), name: '', category: 'Other', amount: 0, currency: s.baseCurrency, billing: 'monthly', start: month(), status: 'planned', notes: '' })}
-        extraLabel="Per year"
-        extra={(e) => fmt(annualCost(e, s), s.baseCurrency)}
+        extraLabel="Per month · per year"
+        extra={(e) => `${e.billing === 'one-off' ? '–' : fmt(annualCost(e, s) / 12, s.baseCurrency)} · ${fmt(annualCost(e, s), s.baseCurrency)}`}
         cols={[
           { key: 'name', label: 'Item', width: '22%' },
           { key: 'category', label: 'Budget area', type: 'select', options: CATEGORIES },

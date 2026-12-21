@@ -22,9 +22,10 @@ export function seedState(): VsuState {
       targetRaise: 0,
     },
     expenses: [
-      { id: id('e'), name: 'Claude Max (5x)', category: 'AI tools', amount: 100, currency: 'USD', billing: 'monthly', start, status: 'planned', notes: 'Monthly billing only, no annual plan.' },
-      { id: id('e'), name: 'ChatGPT Pro $100 tier (Codex)', category: 'AI tools', amount: 100, currency: 'USD', billing: 'monthly', start, status: 'planned', notes: '5x Codex usage of Plus.' },
-      { id: id('e'), name: 'Google AI Pro (Gemini)', category: 'AI tools', amount: 199.99, currency: 'USD', billing: 'annual', start, status: 'planned', notes: 'Annual plan.' },
+      { id: id('e'), name: 'Claude Max (5x)', category: 'AI tools', amount: 100, currency: 'USD', billing: 'monthly', start, status: 'active', notes: 'Paying now. Monthly billing only, no annual plan.' },
+      { id: id('e'), name: 'ChatGPT Pro $100 tier (Codex)', category: 'AI tools', amount: 100, currency: 'USD', billing: 'monthly', start, status: 'active', notes: 'Paying now, for Codex. 5x Codex usage of Plus.' },
+      { id: id('e'), name: 'Google AI Pro (Gemini)', category: 'AI tools', amount: 199.99, currency: 'USD', billing: 'annual', start, status: 'active', notes: 'Paying now. Annual plan; change to monthly if billed monthly.' },
+      { id: id('e'), name: 'Figma (Full seat)', category: 'Design tools', amount: 16, currency: 'USD', billing: 'monthly', start, status: 'active', notes: 'Paying now. Design tool.' },
       { id: id('e'), name: 'GitHub Free', category: 'Hosting & data', amount: 0, currency: 'USD', billing: 'monthly', start, status: 'active', notes: 'Private repos get $12/month of Actions included. Keep iOS (macOS) builds to main and iOS branches.' },
       { id: id('e'), name: 'Vercel Pro (or Cloudflare Workers Paid $5)', category: 'Hosting & data', amount: 20, currency: 'USD', billing: 'monthly', start, status: 'planned', notes: 'Needed once Virtual City earns money; Hobby is non-commercial. Pro includes 1 TB transfer.' },
       { id: id('e'), name: 'Supabase Pro', category: 'Hosting & data', amount: 25, currency: 'USD', billing: 'monthly', start, status: 'planned', notes: 'Per organisation; includes $10 compute credit. Projects do not pause.' },
