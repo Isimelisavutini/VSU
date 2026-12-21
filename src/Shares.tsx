@@ -7,7 +7,7 @@ const STATUSES: ShareStatus[] = ['Interested', 'Committed', 'Paid', 'Issued'];
 export interface Investor {
   id: string;
   name: string;
-  shares: number;
+  amountUSD: number; // what this investor pays
   status: ShareStatus;
   notes: string;
 }
@@ -31,24 +31,30 @@ const pct = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString('en-US'
 
 export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) => string; currency: string; toast: (m: string) => void }) {
   const [setup, setSetup] = useState<ShareSetup>(() => ({ ...DEFAULT_SETUP, ...load('bp_share_setup', DEFAULT_SETUP) }));
-  const [investors, setInvestors] = useState<Investor[]>(() => load('bp_investors', [] as Investor[]));
+  const [investors, setInvestors] = useState<Investor[]>(() =>
+    load('bp_investors', [] as Investor[]).map((i) => ({ ...i, amountUSD: Number(i.amountUSD) || 0 })),
+  );
   useEffect(() => save('bp_share_setup', setup), [setup]);
   useEffect(() => save('bp_investors', investors), [investors]);
 
   const total = Math.max(setup.totalShares, 0);
   const founderShares = Math.round((total * Math.min(Math.max(setup.founderPct, 0), 100)) / 100);
   const forSale = total - founderShares;
-  const allocated = investors.reduce((t, i) => t + (Number(i.shares) || 0), 0);
-  const remaining = forSale - allocated;
-  const over = remaining < 0;
   const price = forSale > 0 ? setup.raiseUSD / forSale : 0; // per share
   const raiseTarget = setup.raiseUSD;
-  const raised = investors.filter((i) => i.status === 'Paid' || i.status === 'Issued').reduce((t, i) => t + i.shares * price, 0);
+  // Investors choose how much to put in; their shares follow from the price.
+  const sharesFor = (amount: number) => (price > 0 ? amount / price : 0);
+  const pledged = investors.reduce((t, i) => t + (Number(i.amountUSD) || 0), 0);
+  const leftToRaise = raiseTarget - pledged;
+  const over = leftToRaise < 0;
+  const allocated = sharesFor(pledged);
+  const remaining = forSale - allocated;
+  const raised = investors.filter((i) => i.status === 'Paid' || i.status === 'Issued').reduce((t, i) => t + i.amountUSD, 0);
   const share = (n: number) => (total > 0 ? (n / total) * 100 : 0);
 
   const update = (id: string, patch: Partial<Investor>) => setInvestors((xs) => xs.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const addInvestor = () => {
-    setInvestors((xs) => [...xs, { id: `${Date.now()}`, name: 'New investor', shares: 0, status: 'Interested', notes: '' }]);
+    setInvestors((xs) => [...xs, { id: `${Date.now()}`, name: 'New investor', amountUSD: 0, status: 'Interested', notes: '' }]);
     toast('Investor added');
   };
   const removeInvestor = (id: string) => {
@@ -60,7 +66,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
   const palette = ['#0ea5e9', '#ec4899', '#f59e0b', '#10b981', '#8b5cf6', '#14b8a6', '#ef4444', '#64748b'];
   const segments = [
     { label: setup.founderName || 'Founder', shares: founderShares, color: '#6366f1' },
-    ...investors.filter((i) => i.shares > 0).map((i, k) => ({ label: i.name || 'Investor', shares: i.shares, color: palette[k % palette.length] })),
+    ...investors.filter((i) => i.amountUSD > 0).map((i, k) => ({ label: i.name || 'Investor', shares: sharesFor(i.amountUSD), color: palette[k % palette.length] })),
     ...(remaining > 0 ? [{ label: 'Still for sale', shares: remaining, color: '#cbd5e1' }] : []),
   ];
 
@@ -70,8 +76,8 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat label="You keep" value={pct(setup.founderPct)} sub={`${int(founderShares)} shares`} />
         <Stat label="For investors" value={pct(100 - setup.founderPct)} sub={`${int(forSale)} shares`} />
-        <Stat label="Still for sale" value={int(Math.max(remaining, 0))} sub={over ? `Over by ${int(-remaining)} shares` : `${pct(share(Math.max(remaining, 0)))} of the company`} warn={over} />
-        <Stat label="Raise target" value={raiseTarget > 0 ? fmt(raiseTarget) : '—'} sub={raiseTarget > 0 ? `${fmt(raised)} received so far` : 'Set the sale amount'} />
+        <Stat label="Pledged so far" value={fmt(pledged)} sub={`${fmt(raised)} actually received`} />
+        <Stat label="Still to raise" value={fmt(Math.max(leftToRaise, 0))} sub={over ? `Over the ${fmt(raiseTarget)} by ${fmt(-leftToRaise)}` : `${pct(share(Math.max(remaining, 0)))} of the company left`} warn={over} />
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -79,7 +85,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
         <div className={`${card} p-5 space-y-4`}>
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Share setup</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">How many shares the company has, what you keep, and the price per share.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">What you keep and what the investors' part sells for. Each investor's share follows from what they pay.</p>
           </div>
           <Field label="Founder name">
             <input className={box} value={setup.founderName} onChange={(e) => setSetup((s) => ({ ...s, founderName: e.target.value }))} />
@@ -128,7 +134,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
           </ul>
           {over && (
             <p className="mt-3 text-xs font-medium text-rose-600 dark:text-rose-400">
-              Investors hold more than the {pct(100 - setup.founderPct)} for sale. Lower their shares or change what you keep.
+              Investors have pledged more than {fmt(raiseTarget)}, so they'd own more than the {pct(100 - setup.founderPct)} for sale. Lower an amount or change the split.
             </p>
           )}
         </div>
@@ -139,7 +145,7 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
         <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Investors</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Track each buyer from interested to shares issued.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter what each investor pays. Their percentage is worked out from {fmt(raiseTarget)} for {pct(100 - setup.founderPct)}.</p>
           </div>
           <button onClick={addInvestor} className="no-print inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-sm">
             <i className="ph ph-plus-circle text-base" /> Add investor
@@ -150,9 +156,9 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="py-3 px-4">Name</th>
-                <th className="py-3 px-4 w-36">Shares</th>
-                <th className="py-3 px-4 text-right">Owns</th>
-                <th className="py-3 px-4 text-right">Pays</th>
+                <th className="py-3 px-4 w-40">Pays (USD)</th>
+                <th className="py-3 px-4 text-right">Gets</th>
+                <th className="py-3 px-4 text-right">Shares</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Notes</th>
                 <th className="py-3 px-4 w-12 no-print"><span className="sr-only">Delete</span></th>
@@ -167,9 +173,9 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
               {investors.map((i) => (
                 <tr key={i.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                   <td className="py-2.5 px-4"><input aria-label="Investor name" className={`${cell} font-medium`} value={i.name} onChange={(e) => update(i.id, { name: e.target.value })} /></td>
-                  <td className="py-2.5 px-4"><Num label="Shares" className={cell} value={i.shares} step={1000} onCommit={(v) => update(i.id, { shares: Math.round(v) })} /></td>
-                  <td className="py-2.5 px-4 text-right font-semibold text-slate-900 dark:text-white whitespace-nowrap">{pct(share(i.shares))}</td>
-                  <td className="py-2.5 px-4 text-right font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">{price > 0 ? fmt(i.shares * price) : '—'}</td>
+                  <td className="py-2.5 px-4"><div className="flex items-center"><span className="text-slate-400 text-xs mr-1">$</span><Num label="Amount paid in USD" className={cell} value={i.amountUSD} step={10000} onCommit={(v) => update(i.id, { amountUSD: v })} /></div></td>
+                  <td className="py-2.5 px-4 text-right font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">{pct(share(sharesFor(i.amountUSD)))}</td>
+                  <td className="py-2.5 px-4 text-right text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">{int(sharesFor(i.amountUSD))}</td>
                   <td className="py-2.5 px-4">
                     <select aria-label="Status" value={i.status} onChange={(e) => update(i.id, { status: e.target.value as ShareStatus })}
                       className="bg-slate-100 dark:bg-slate-800 border-0 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer">
@@ -190,9 +196,9 @@ export default function Shares({ fmt, currency, toast }: { fmt: (usd: number) =>
               <tfoot className="bg-slate-50 dark:bg-slate-800/60 border-t-2 border-slate-200 dark:border-slate-700 text-sm font-semibold">
                 <tr>
                   <td className="py-3 px-4 text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">Total</td>
-                  <td className="py-3 px-4 tabular-nums">{int(allocated)}</td>
-                  <td className="py-3 px-4 text-right">{pct(share(allocated))}</td>
-                  <td className="py-3 px-4 text-right text-indigo-600 dark:text-indigo-400">{price > 0 ? fmt(allocated * price) : '—'}</td>
+                  <td className="py-3 px-4 tabular-nums">{fmt(pledged)}</td>
+                  <td className="py-3 px-4 text-right text-indigo-600 dark:text-indigo-400">{pct(share(allocated))}</td>
+                  <td className="py-3 px-4 text-right tabular-nums">{int(allocated)}</td>
                   <td colSpan={3} />
                 </tr>
               </tfoot>
