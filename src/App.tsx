@@ -538,7 +538,7 @@ export default function App() {
 const NAV: { id: Tab; label: string; icon: string; hint: string }[] = [
   { id: 'expenses', label: 'Expenses & Breakdown', icon: 'ph-receipt', hint: 'Stack, totals and chart' },
   { id: 'plan', label: 'Business Plan Workspace', icon: 'ph-file-text', hint: 'Summary, market, 90 days' },
-  { id: 'proposal', label: 'Business Proposal', icon: 'ph-presentation-chart', hint: 'Send to investors and grants' },
+  { id: 'proposal', label: 'Business Proposal', icon: 'ph-presentation-chart', hint: 'Investors, grants and partners' },
   { id: 'structure', label: 'Structure', icon: 'ph-tree-structure', hint: 'Who does what, week by week' },
   { id: 'breakeven', label: 'Break-Even Calculator', icon: 'ph-calculator', hint: 'Clients needed each month' },
   { id: 'shares', label: 'Shares', icon: 'ph-chart-pie-slice', hint: 'What you keep, what investors get' },
