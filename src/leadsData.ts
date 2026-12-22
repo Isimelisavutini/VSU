@@ -19,7 +19,7 @@ const SRC: Record<string, string> = {
 };
 
 const ROWS = `
-ficl|Fiji Investment Corporation (FICL)|Investor|Strong|Runs ADB’s Frontier scheme, which puts risk capital into small businesses in a way similar to venture capital. Also partnered with Australia’s Market Development Facility in July 2026.|Ask for the Frontier criteria and whether a new company can apply.|https://www.fbcnews.com.fj/news/plan-to-help-businesses-secure-finance/
+ficl|Fiji Investment Corporation (FICL)|Investor|Strong|Focuses on local businesses with growth potential. Partnered with Australia’s Market Development Facility in July 2026 to get small businesses ready for investment.|Ask how businesses are selected and whether a new company can apply.|https://www.fbcnews.com.fj/news/plan-to-help-businesses-secure-finance/
 yes|Young Entrepreneurship Scheme (YES)|Grant|Strong|Government grant of up to FJD 50,000 for innovative ideas. For Fijian citizens living in Fiji, aged 18 to 40. It has funded app development before.|Check you meet the age rule and whether applications are open.|https://www.mcttt.gov.fj/division/msme-fiji/young-entrepreneurship-scheme/
 fih|Fiji Innovation Hub|Programme|Strong|Run with the Reserve Bank of Fiji. Coaching, mentors and introductions for startups; picked the local teams for the 2026 Startup World Cup.|Ask when the second Activator intake opens.|https://fijiinnovationhub.com/fiji-innovation-activator-2026/
 bluecircle|Sustainable Pacific Blue Circle Fund|Grant|Strong|EU, UNCDF and UNDP programme launched in Suva in May 2026 for small businesses in blue economy, green economy and climate resilience. Your flood layer is the way in.|Ask whether a flood and climate mapping tool qualifies.|https://www.uncdf.org/article/9215/sustainable-pacific-blue-circle-fund-launched-to-strengthen-sustainable-businesses-across-the-pacific
@@ -112,6 +112,8 @@ nurture|Nurture Change Business Leaders Retreat|Programme|Possible|Business even
 creativehq|Creative HQ|Programme|Possible|New Zealand startup agency that helps run the Innovation Hub.|Meet it through the Hub.|swc
 invfiji|Investment Fiji|Programme|Possible|Government investment agency; runs the Prime Minister’s business awards.|Ask to be listed as an investment opportunity.|https://www.investmentfiji.org.fj/article/tailevu-holdings-receives-provincial-award
 baf|Business Assistance Fiji|Programme|Possible|Local partner for Business Link Pacific grants.|Ask to join its contact list.|https://businessassistancefiji.com/news-events/
+nadichamber|Nadi Chamber of Commerce and Industry|Programme|Strong|Represents Nadi businesses and has pushed hard for action on flooding.|Ask to show the flood simulation at a members’ meeting.|https://fijisun.com.fj/news/business/nadi-businesses-demand-action-after-flood-project-funding
+lautokachamber|Lautoka Chamber of Commerce and Industry|Programme|Possible|Represents Lautoka businesses and works to attract investment to the city.|Ask for introductions to business owners.|https://www.fbcnews.com.fj/?p=764371
 fcef|Fiji Commerce and Employers Federation|Programme|Possible|Main employers’ group; meets many business owners in one place.|Ask about membership and events.|https://www.fbcnews.com.fj/?p=769540
 fibc|Fiji Indigenous Business Council|Programme|Strong|Network and directory of iTaukei businesses.|Join and ask for introductions.|https://www.fibc.org.fj/directory/business/rewa-provincial-holding-company/
 fnzbc|Fiji New Zealand Business Council|Programme|Possible|Over 170 members, including BSP Life, Motibhai and RB Patel.|Join and present at an event.|https://fijinzbc.org.fj/members
@@ -128,3 +130,10 @@ export const LEAD_SEEDS: LeadSeed[] = ROWS.trim().split('\n').map((row) => {
   const [id, name, kind, fit, why, next, src] = row.split('|');
   return { id, name, kind, fit, why, next, url: SRC[src] ?? src };
 });
+
+// Wording we got wrong before: swapped in saved copies too, unless the user has edited it.
+export const CORRECTED: Record<string, string> = {
+  'Runs ADB’s Frontier scheme, which puts risk capital into small businesses in a way similar to venture capital. Also partnered with Australia’s Market Development Facility in July 2026.':
+    'Focuses on local businesses with growth potential. Partnered with Australia’s Market Development Facility in July 2026 to get small businesses ready for investment.',
+  'Ask for the Frontier criteria and whether a new company can apply.': 'Ask how businesses are selected and whether a new company can apply.',
+};
