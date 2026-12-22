@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Chart from './Chart';
 import Shares from './Shares';
+import Structure, { structureMarkdown } from './Structure';
 import {
   CATEGORIES,
   CAT_COLORS,
@@ -23,7 +24,7 @@ import {
   type Rates,
 } from './data';
 
-type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares';
+type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares' | 'structure';
 const CURRENCIES: Currency[] = ['USD', 'FJD', 'AUD'];
 const card = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm';
 const field =
@@ -104,6 +105,7 @@ export default function App() {
     md += `| **Total** | | | | **${fmt(monthlyUSD)}** | **${fmt(annualUSD)}** |\n`;
     if (notes) md += `\n**Expense Notes:**\n${notes}\n`;
     for (const s of PLAN_SECTIONS) md += `\n## ${s.title}\n${plan[s.key]}\n`;
+    md += structureMarkdown();
     try {
       await navigator.clipboard.writeText(md);
     } catch {
@@ -502,6 +504,8 @@ export default function App() {
             </div>
           </div>
         )}
+        {/* Structure */}
+        {tab === 'structure' && <Structure expenses={expenses} fmt={fmt} />}
         {/* Shares */}
         {tab === 'shares' && <Shares fmt={fmt} currency={currency} toast={showToast} />}
       </main>
@@ -528,6 +532,7 @@ export default function App() {
 const NAV: { id: Tab; label: string; icon: string; hint: string }[] = [
   { id: 'expenses', label: 'Expenses & Breakdown', icon: 'ph-receipt', hint: 'Stack, totals and chart' },
   { id: 'plan', label: 'Business Plan Workspace', icon: 'ph-file-text', hint: 'Summary, market, 90 days' },
+  { id: 'structure', label: 'Structure', icon: 'ph-tree-structure', hint: 'Who does what, week by week' },
   { id: 'breakeven', label: 'Break-Even Calculator', icon: 'ph-calculator', hint: 'Clients needed each month' },
   { id: 'shares', label: 'Shares', icon: 'ph-chart-pie-slice', hint: 'What you keep, what investors get' },
 ];
