@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Chart from './Chart';
 import Shares from './Shares';
+import Registration from './Registration';
+import Leads from './Leads';
 import Structure, { structureMarkdown } from './Structure';
 import {
   CATEGORIES,
@@ -24,7 +26,7 @@ import {
   type Rates,
 } from './data';
 
-type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares' | 'structure';
+type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares' | 'structure' | 'registration' | 'leads';
 const CURRENCIES: Currency[] = ['USD', 'FJD', 'AUD'];
 const card = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm';
 const field =
@@ -506,6 +508,8 @@ export default function App() {
         )}
         {/* Structure */}
         {tab === 'structure' && <Structure expenses={expenses} fmt={fmt} />}
+        {tab === 'registration' && <Registration />}
+        {tab === 'leads' && <Leads toast={showToast} />}
         {/* Shares */}
         {tab === 'shares' && <Shares fmt={fmt} currency={currency} toast={showToast} />}
       </main>
@@ -535,6 +539,8 @@ const NAV: { id: Tab; label: string; icon: string; hint: string }[] = [
   { id: 'structure', label: 'Structure', icon: 'ph-tree-structure', hint: 'Who does what, week by week' },
   { id: 'breakeven', label: 'Break-Even Calculator', icon: 'ph-calculator', hint: 'Clients needed each month' },
   { id: 'shares', label: 'Shares', icon: 'ph-chart-pie-slice', hint: 'What you keep, what investors get' },
+  { id: 'leads', label: 'Potential Investors', icon: 'ph-handshake', hint: 'Investors, grants, programmes' },
+  { id: 'registration', label: 'Business Registration', icon: 'ph-stamp', hint: 'ROC, tax and bank account' },
 ];
 
 function Sidebar({

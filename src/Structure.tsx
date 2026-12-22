@@ -126,7 +126,7 @@ const line =
   'w-full bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-indigo-500 rounded-lg px-2 py-1 -mx-2 outline-none';
 
 /** Text you can edit in place; the box always grows to show all of it. */
-function Edit({ value, onChange, label, className = '' }: { value: string; onChange: (v: string) => void; label: string; className?: string }) {
+export function Edit({ value, onChange, label, className = '' }: { value: string; onChange: (v: string) => void; label: string; className?: string }) {
   const text = `${line} col-start-1 row-start-1 whitespace-pre-wrap break-words ${className}`;
   return (
     <div className="grid min-w-0">
