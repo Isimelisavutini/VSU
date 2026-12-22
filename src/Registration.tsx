@@ -6,9 +6,10 @@ interface Task { id: string; title: string; detail: string; link?: { label: stri
 interface Progress { done?: boolean; due?: string; notes?: string }
 
 const ROC = 'https://roc.digital.gov.fj/RocEServices/BusinessMenu';
+const MOJ = 'https://www.justice.gov.fj/company/';
 const HFC = 'https://www.hfc.com.fj/wp-content/uploads/2026/03/Business-Account-Opening-Requirement-2026_1.pdf';
 
-// Checked 22 Dec 2026 against the linked pages.
+// Checked 22 Dec 2026 against the linked pages; company steps checked 23 Dec 2026.
 const GROUPS: { title: string; tasks: Task[] }[] = [
   {
     title: '1. Before you apply',
@@ -46,6 +47,17 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
     title: '5. Keep it current',
     tasks: [{ id: 'changes', title: 'Report changes within 28 days', detail: 'Tell the Registrar if your registered details change or you stop using the name. Late fees can apply.', link: { label: 'ROC business names', url: ROC } }],
   },
+  {
+    title: '6. Company (Pte Ltd), before any shares are issued',
+    tasks: [
+      { id: 'coname', title: 'Choose the company name', detail: 'A private company name ends in “Pte Limited” or “Pte Ltd”. It must not be identical to a registered name. The name search is free.', link: { label: 'Ministry of Justice: company registration', url: MOJ } },
+      { id: 'copeople', title: 'Confirm directors, shareholders and addresses', detail: '• At least 1 director who lives in Fiji\n• At least 1 shareholder\n• Date and place of birth of each officeholder\n• Street address for the registered office and the main place of business\n• A foreign shareholder also needs a Foreign Investment Registration Certificate from Investment Fiji' },
+      { id: 'codocs', title: 'Gather company documents', detail: '• National ID or birth certificate for each director and shareholder (passport for foreigners)\n• TIN letter or card for each\n• Your own articles of association, only if not using the standard ones' },
+      { id: 'coapply', title: 'Lodge the company application (form A2)', detail: 'Lodge through the digitalFIJI app. Listed lodgement fee: FJD 45. The certificate of incorporation is issued electronically.', link: { label: 'How to apply', url: MOJ } },
+      { id: 'cotax', title: 'Register the company with FRCS and FNPF', detail: 'Get a company (non-individual) TIN. Register as an employer if the company pays wages.', link: { label: 'FRCS registration', url: 'https://frcs.org.fj/?p=2888' } },
+      { id: 'coshares', title: 'Have a lawyer handle the shares', detail: 'A private company may not invite the public to buy shares, so do not advertise the share offer publicly. Get a shareholders’ agreement, file annual returns and pay the yearly fee.' },
+    ],
+  },
 ];
 const ALL = GROUPS.flatMap((g) => g.tasks);
 
@@ -64,7 +76,7 @@ export default function Registration() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-5 text-sm leading-relaxed text-amber-900 dark:text-amber-200">
-        <strong>A sole trader cannot sell shares.</strong> You are the business, and you are personally responsible for its debts. Do not take investor money for the 30% until a company is set up.
+        <strong>A sole trader cannot sell shares.</strong> You are the business, and you are personally responsible for its debts. Do not take investor money for the 30% until a company is set up. The company steps are in section 6.
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <section className={`${card} p-5`}>
