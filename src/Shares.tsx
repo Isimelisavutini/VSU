@@ -34,7 +34,7 @@ function loadInvestors(): Investor[] {
   return [...list, ...fresh];
 }
 
-const DEFAULT_SETUP: ShareSetup = { totalShares: 1_000_000, founderName: 'Founder', founderPct: 70, raiseUSD: 500_000 };
+export const DEFAULT_SETUP: ShareSetup = { totalShares: 1_000_000, founderName: 'Founder', founderPct: 70, raiseUSD: 500_000 };
 
 const card = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm';
 const cell =

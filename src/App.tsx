@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Chart from './Chart';
 import Shares from './Shares';
 import Registration from './Registration';
+import Proposal from './Proposal';
 import Leads from './Leads';
 import Structure, { structureMarkdown } from './Structure';
 import {
@@ -26,7 +27,7 @@ import {
   type Rates,
 } from './data';
 
-type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares' | 'structure' | 'registration' | 'leads';
+type Tab = 'expenses' | 'plan' | 'breakeven' | 'shares' | 'structure' | 'registration' | 'leads' | 'proposal';
 const CURRENCIES: Currency[] = ['USD', 'FJD', 'AUD'];
 const card = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm';
 const field =
@@ -215,7 +216,7 @@ export default function App() {
       </header>
 
       {/* Print-only header */}
-      <div className="print-only max-w-7xl mx-auto px-4 pt-6 pb-4 border-b border-slate-300">
+      <div className={`${tab === 'proposal' ? 'hidden' : 'print-only'} max-w-7xl mx-auto px-4 pt-6 pb-4 border-b border-slate-300`}>
         <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
         <p className="text-sm text-slate-600 mt-1">
           Currency: {currency} | Monthly Total: {usd(monthlyUSD, currency, rates, true)} | Annual Projected: {usd(annualUSD, currency, rates, true)}
@@ -237,7 +238,7 @@ export default function App() {
         />
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <h2 className="no-print text-xl font-semibold text-slate-900 dark:text-white">{NAV.find((n) => n.id === tab)?.label}</h2>
-        {tab !== 'shares' && (<>
+        {['expenses', 'plan', 'breakeven'].includes(tab) && (<>
         {/* KPIs */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-break-inside-avoid">
           <Kpi label="Monthly Baseline" icon="ph-calendar-blank" tone="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
@@ -508,6 +509,7 @@ export default function App() {
         )}
         {/* Structure */}
         {tab === 'structure' && <Structure expenses={expenses} fmt={fmt} />}
+        {tab === 'proposal' && <Proposal toast={showToast} />}
         {tab === 'registration' && <Registration />}
         {tab === 'leads' && <Leads toast={showToast} />}
         {/* Shares */}
@@ -536,6 +538,7 @@ export default function App() {
 const NAV: { id: Tab; label: string; icon: string; hint: string }[] = [
   { id: 'expenses', label: 'Expenses & Breakdown', icon: 'ph-receipt', hint: 'Stack, totals and chart' },
   { id: 'plan', label: 'Business Plan Workspace', icon: 'ph-file-text', hint: 'Summary, market, 90 days' },
+  { id: 'proposal', label: 'Business Proposal', icon: 'ph-presentation-chart', hint: 'Send to investors and grants' },
   { id: 'structure', label: 'Structure', icon: 'ph-tree-structure', hint: 'Who does what, week by week' },
   { id: 'breakeven', label: 'Break-Even Calculator', icon: 'ph-calculator', hint: 'Clients needed each month' },
   { id: 'shares', label: 'Shares', icon: 'ph-chart-pie-slice', hint: 'What you keep, what investors get' },
