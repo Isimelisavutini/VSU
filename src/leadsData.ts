@@ -1,4 +1,4 @@
-// Researched 22 Dec 2026. One line each: id | name | kind | fit | why | next step | source key or link.
+// Researched 22 Dec 2026; western gaming and tourism businesses added 29 Dec 2026. One line each: id | name | kind | fit | why | next step | source key or link.
 // "Fit" is a judgement about Virtual City. Listed companies and business groups have money and a reason to care,
 // but none has said it is looking to invest in Virtual City.
 export type LeadSeed = { id: string; name: string; kind: string; fit: string; why: string; next: string; url: string };
@@ -120,6 +120,14 @@ fnzbc|Fiji New Zealand Business Council|Programme|Possible|Over 170 members, inc
 apibc|Australia Pacific Islands Business Council|Programme|Possible|Links Pacific ventures with Australian business.|Ask about events in 2027.|https://apibc.org.au/2026/pacific-ventures-make-their-pitch-at-impact-investment-forum/
 pipso|Pacific Islands Private Sector Organisation|Programme|Possible|Regional business body that has linked Fiji businesses with impact investors.|Ask about current investor programmes.|https://www.pipso.org.fj/news/news/press-release/2017-2/introducing-fijis-social-enterprises-impact-investment/
 spc|Pacific Community (SPC), ocean literacy team|Programme|Strong|Its ocean science centre works on ocean literacy and supported the 2026 Veivueti Kids Ocean Conference in Suva. A customer for a monthly awareness plan, and a possible data partner.|Send the partner version of the proposal and offer a small ocean pilot with one school.|https://pccos.spc.int/
+challenge|Challenge Group|Investor|Possible|Lautoka group behind the planned Challenge City: an 80-room hotel, shops and a function centre.|Visit its Lautoka office and ask who leads the Challenge City project.|https://www.fijitimes.com.fj/company-invests-in-a-new-development-project/
+gaminglounge|The Gaming Lounge, Magical Fun House|Customer|Strong|Gaming venue in Namaka, Nadi, with PlayStation, virtual reality sets and an indoor playroom.|Visit after 2 pm and ask the manager to try Virtual City on one screen.|https://www.fbcnews.com.fj/?p=747874
+rosie|Rosie Travel Group|Investor|Possible|Family tour company that served over 200,000 overseas visitors in 2025. Also runs two island resorts.|Offer a virtual preview of one tour.|https://www.fijitimes.com.fj/family-dream-turns-tourism-giants/
+kimaya|Kimaya Fiji|Investor|Possible|Runs Tour Managers Fiji and the Yatule and Hideaway resorts.|Offer a 3D preview of one resort.|https://www.fijitimes.com.fj/group-invests-heavily-in-ops-and-people/
+southsea|South Sea Cruises Group|Investor|Possible|Cruise and ferry company sailing from Port Denarau to the islands. Owned by Fijian Holdings.|Offer a 3D preview of one island route.|https://www.fijitimes.com.fj/?p=926540
+sleepinggiant|Garden of the Sleeping Giant|Customer|Possible|Garden attraction below the Sabeto Range in Nadi. A bee attraction opened there in 2026.|Ask who runs the garden and offer a small 3D walk-through.|https://fijisun.com.fj/living/travel/sleeping-giant-gets-bee-experience
+vudamarina|Vuda Marina|Customer|Possible|Marina between Nadi and Lautoka, used by visiting yachts.|Offer a 3D marina guide for arriving yachts.|https://www.fijimarinas.com/vuda-fiji-expansion-super-yacht/
+kidzcode|Kidz Code Camp|Customer|Possible|Robotics and coding camp for children in Martintar, Nadi.|Check it is still running, then offer a class where children build a place for the game.|https://fiji.travel/deals-and-offers/experiences/kids-code-camp
 startupboot|Startupbootcamp Australia|Investor|Long shot|Accelerator that lists Fiji among many countries it accepts.|Check the current programme theme.|vc
 ixcel|I XCEL|Investor|Long shot|UK startup studio listing Fiji; US$25,000 to 100,000.|Check it carefully before sharing documents.|vc
 supercap|Super Capital VC|Investor|Long shot|Technology fund listing Fiji; US$50,000 to 300,000.|Check it carefully before sharing documents.|vc
