@@ -5,7 +5,7 @@ import { PROFILES, WEST } from './profiles';
 import { Edit } from './Structure';
 
 const STATUSES = ['To contact', 'Contacted', 'Meeting set', 'Applied', 'Interested', 'Not now'];
-const KINDS = ['Investor', 'Grant', 'Programme', 'Bank', 'Adviser'];
+const KINDS = ['Investor', 'Customer', 'Grant', 'Programme', 'Bank', 'Adviser'];
 const FITS = ['Strong', 'Possible', 'Long shot'];
 const FIT_TONE: Record<string, string> = {
   Strong: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
